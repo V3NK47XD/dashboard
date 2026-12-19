@@ -5,8 +5,9 @@ import {
   Sparkles,
   Settings as SettingsIcon,
   Timer as TimerIcon,
+  Film,
 } from 'lucide-react';
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo, lazy, Suspense } from 'react';
 import SyncStatus from './components/SyncStatus';
 import SetupModal from './components/SetupModal';
 import UnlockModal from './components/UnlockModal';
@@ -18,8 +19,13 @@ import AI from './pages/AI';
 import Settings from './pages/Settings';
 import Timer from './pages/Timer';
 import { initNpointSync, subscribeSyncState, pullFromNpoint, notifyDataChanged } from './sync/npointSync';
+import { isDesktopBrowser } from './utils/isDesktopBrowser';
+
+// Lazy-loaded so mobile browsers never download the recorder or ffmpeg.wasm code
+const Timelapse = lazy(() => import('./pages/Timelapse'));
 
 export default function App() {
+  const isDesktop = useMemo(() => isDesktopBrowser(), []);
   const [currentPage, setCurrentPage] = useState('todos');
   const [isSetupOpen, setIsSetupOpen] = useState(false);
   const [isUnlockOpen, setIsUnlockOpen] = useState(false);
@@ -61,6 +67,15 @@ export default function App() {
 
       if (!normalizedPath || normalizedPath === 'todos') {
         setCurrentPage('todos');
+      } else if (normalizedPath === 'timelapse') {
+        if (isDesktop) {
+          setCurrentPage('timelapse');
+        } else {
+          // Never expose or run Timelapse on mobile browsers
+          setCurrentPage('todos');
+          const prefix = window.location.pathname.toLowerCase().startsWith('/dashboard') ? '/dashboard' : '';
+          window.history.replaceState({}, '', `${prefix}/`);
+        }
       } else if (['dashboard', 'thoughts', 'settings', 'timer', 'ai'].includes(normalizedPath)) {
         setCurrentPage(normalizedPath);
       }
@@ -69,9 +84,10 @@ export default function App() {
     handleLocationChange();
     window.addEventListener('popstate', handleLocationChange);
     return () => window.removeEventListener('popstate', handleLocationChange);
-  }, []);
+  }, [isDesktop]);
 
   const navigate = (page) => {
+    if (page === 'timelapse' && !isDesktop) return;
     setCurrentPage(page);
     const prefix = window.location.pathname.toLowerCase().startsWith('/dashboard') ? '/dashboard' : '';
     const targetUrl = page === 'todos' ? `${prefix}/` : `${prefix}/${page}`;
@@ -143,6 +159,20 @@ export default function App() {
         {currentPage === 'ai' && <AI />}
         {currentPage === 'timer' && <Timer />}
         {currentPage === 'settings' && <Settings />}
+        {isDesktop && currentPage === 'timelapse' && (
+          <Suspense
+            fallback={
+              <div
+                className="page-responsive-container"
+                style={{ padding: '2rem', textAlign: 'center', color: 'var(--text-secondary)', fontSize: '0.88rem' }}
+              >
+                Loading Timelapse Recorder...
+              </div>
+            }
+          >
+            <Timelapse />
+          </Suspense>
+        )}
       </main>
 
       {/* Floating Bottom Navigation Bar */}
@@ -211,6 +241,19 @@ export default function App() {
           <TimerIcon className="nav-icon" size={20} strokeWidth={2.2} />
           <span className="nav-label">Timer</span>
         </button>
+
+        {/* Timelapse Screen Recorder — strictly PC browsers only */}
+        {isDesktop && (
+          <button
+            className={`nav-item ${currentPage === 'timelapse' ? 'active' : ''}`}
+            onClick={() => navigate('timelapse')}
+            aria-label="Timelapse Recorder"
+            title="Timelapse Screen Recorder (PC only)"
+          >
+            <Film className="nav-icon" size={20} strokeWidth={2.2} />
+            <span className="nav-label">Timelapse</span>
+          </button>
+        )}
       </nav>
 
       {/* Setup Modal (When npoint URL not configured) */}

@@ -961,3 +961,80 @@ body {
     gap: 1rem;
   }
 }
+
+/* Desktop Timelapse Recorder */
+.timelapse-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1.25rem;
+  align-items: start;
+}
+
+@media (min-width: 1024px) {
+  .timelapse-grid {
+    grid-template-columns: minmax(0, 1.35fr) minmax(340px, 0.9fr);
+  }
+}
+
+.timelapse-range {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 6px;
+  border-radius: 9999px;
+  background: #242424;
+  outline: none;
+  cursor: pointer;
+}
+
+.timelapse-range:disabled {
+  cursor: not-allowed;
+  opacity: 0.45;
+}
+
+.timelapse-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--slider-accent, #f43f5e);
+  border: 2px solid #000000;
+  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.2);
+  cursor: pointer;
+  transition: transform 0.12s ease;
+}
+
+.timelapse-range::-webkit-slider-thumb:hover {
+  transform: scale(1.12);
+}
+
+.timelapse-range::-moz-range-thumb {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--slider-accent, #f43f5e);
+  border: 2px solid #000000;
+  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.2);
+  cursor: pointer;
+}
+
+@keyframes recPulse {
+  0%, 100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.35;
+    transform: scale(0.85);
+  }
+}
+
+.rec-dot-pulse {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background-color: #f43f5e;
+  box-shadow: 0 0 10px rgba(244, 63, 94, 0.8);
+  animation: recPulse 1.1s ease-in-out infinite;
+}

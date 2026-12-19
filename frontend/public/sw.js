@@ -4,7 +4,7 @@
  * Supports root and subdirectory deployments (e.g. GitHub Pages).
  */
 
-const CACHE_NAME = 'personal-os-v2';
+const CACHE_NAME = 'personal-os-v3';
 const BASE = self.location.pathname.substring(0, self.location.pathname.lastIndexOf('/') + 1);
 
 const ASSETS_TO_CACHE = [
@@ -74,8 +74,13 @@ self.addEventListener('activate', (event) => {
 self.addEventListener('fetch', (event) => {
   const url = new URL(event.request.url);
 
-  // Never cache npoint.io or external API calls
-  if (url.hostname.includes('npoint.io') || event.request.method !== 'GET') {
+  // Never cache npoint.io, external ffmpeg.wasm CDNs, or non-GET calls
+  if (
+    url.hostname.includes('npoint.io') ||
+    url.hostname.includes('cdn.jsdelivr.net') ||
+    url.hostname.includes('unpkg.com') ||
+    event.request.method !== 'GET'
+  ) {
     return;
   }
 
